@@ -1,0 +1,7 @@
+moments vs quadrature: 4.0190073491430667e-14
+Monte Carlo maximum standard errors: 2.0822687552949253
+spectral identities, 960 cases: 1.8189894035458565e-12
+h, theory, Monte Carlo, standardized error: 0 0.164127529749984 0.1725625071760868 1.9764318123867557
+h, theory, Monte Carlo, standardized error: 2 0.14123530061807835 0.13764742713136668 0.9592246406813069
+h, theory, Monte Carlo, standardized error: 6 0.30558327883079334 0.32322678042927305 1.3406360564720852
+near-parallel and ordinary pairs, max relative error on 180 checks: 6.720475287380623e-10
