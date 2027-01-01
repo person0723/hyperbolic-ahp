@@ -1,0 +1,9 @@
+Direct vs pruned vs unpruned, tested points: 526
+Two crossings: [0.17833747 0.6019864 ]
+Constant log-length optimum: 0.3899999999999999
+Counterexample covariance: [[1.94678642e+00 3.48285965e-17 0.00000000e+00]
+ [3.48285965e-17 4.52351015e-01 0.00000000e+00]
+ [0.00000000e+00 0.00000000e+00 0.00000000e+00]]
+True ordering, threshold: [2 1 3] 0.741383464033227
+True ordering, threshold: [1 2 3] 0.13266586439350483
+All checks passed.
