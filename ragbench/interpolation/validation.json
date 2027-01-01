@@ -1,0 +1,86 @@
+[
+  {
+    "path": "validation/raw/covidqa.parquet",
+    "repo": "datasets/galileo-ai/ragbench",
+    "rev": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+    "file": "covidqa/validation-00000-of-00001.parquet",
+    "sha256": "d338a81951e58e5302b890633b1c0ff46c69e18d7cf6a602de37fc9484c3da46"
+  },
+  {
+    "path": "validation/raw/cuad.parquet",
+    "repo": "datasets/galileo-ai/ragbench",
+    "rev": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+    "file": "cuad/validation-00000-of-00001.parquet",
+    "sha256": "04c253f75337e3a93968f576af898997aa53a1597ce7b93a090f68220b941c89"
+  },
+  {
+    "path": "validation/raw/delucionqa.parquet",
+    "repo": "datasets/galileo-ai/ragbench",
+    "rev": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+    "file": "delucionqa/validation-00000-of-00001.parquet",
+    "sha256": "539dbabaa25759a18c8f3805b988324321791508b0df82228fa11b861ddf5ef6"
+  },
+  {
+    "path": "validation/raw/emanual.parquet",
+    "repo": "datasets/galileo-ai/ragbench",
+    "rev": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+    "file": "emanual/validation-00000-of-00001.parquet",
+    "sha256": "b8155882e7fa0114e7610c3c7d76cf2f5f3a694eab6051ff26af392c2c0e5a30"
+  },
+  {
+    "path": "validation/raw/expertqa.parquet",
+    "repo": "datasets/galileo-ai/ragbench",
+    "rev": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+    "file": "expertqa/validation-00000-of-00001.parquet",
+    "sha256": "a8ce4bcf90dca0e8ece548e303ca47e070c744e21ca20c83167f3d2e0304a0ab"
+  },
+  {
+    "path": "validation/raw/finqa.parquet",
+    "repo": "datasets/galileo-ai/ragbench",
+    "rev": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+    "file": "finqa/validation-00000-of-00001.parquet",
+    "sha256": "df0e19740fb9cbe7e6640f87ecd3ba2294910928a0de9e7fae6cd596fecbb553"
+  },
+  {
+    "path": "validation/raw/hagrid.parquet",
+    "repo": "datasets/galileo-ai/ragbench",
+    "rev": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+    "file": "hagrid/validation-00000-of-00001.parquet",
+    "sha256": "50ddd1396b89d77928439fe0262fface2fc0d64071346f05b680192f436c09e3"
+  },
+  {
+    "path": "validation/raw/hotpotqa.parquet",
+    "repo": "datasets/galileo-ai/ragbench",
+    "rev": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+    "file": "hotpotqa/validation-00000-of-00001.parquet",
+    "sha256": "cb3dfe9b3e9e2c2727a5c1e7ff3d9954b3b3dc4c5bcbf7b31712ed46bfb950b0"
+  },
+  {
+    "path": "validation/raw/msmarco.parquet",
+    "repo": "datasets/galileo-ai/ragbench",
+    "rev": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+    "file": "msmarco/validation-00000-of-00001.parquet",
+    "sha256": "9f338ab7fbf7e435aeb826d3d073679986b136595014684a3f3f85fc7e6c5c14"
+  },
+  {
+    "path": "validation/raw/pubmedqa.parquet",
+    "repo": "datasets/galileo-ai/ragbench",
+    "rev": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+    "file": "pubmedqa/validation-00000-of-00001.parquet",
+    "sha256": "814ea2ac754bf5d2fa29b28855a052d05f690444e76fe72acf3f9d81931d76d9"
+  },
+  {
+    "path": "validation/raw/tatqa.parquet",
+    "repo": "datasets/galileo-ai/ragbench",
+    "rev": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+    "file": "tatqa/validation-00000-of-00001.parquet",
+    "sha256": "b620dd85cb2d55da31a1d468a0e42d2087d52314379d6d7010a4c2ab5396e7d7"
+  },
+  {
+    "path": "validation/raw/techqa.parquet",
+    "repo": "datasets/galileo-ai/ragbench",
+    "rev": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+    "file": "techqa/validation-00000-of-00001.parquet",
+    "sha256": "0a0fe4de7152af123ff482035bd6e495e690cfff0a4843230e082127262599a6"
+  }
+]

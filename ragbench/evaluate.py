@@ -34,6 +34,11 @@ def annotate(path, docs, qs):
             k.strip().rstrip(".") for k in (r["all_relevant_sentence_keys"] or [])
         }
         found = set()
+        # A PubMedQA validation row has no sentence annotation. Keep the
+        # candidates, but never infer labels from an absent sentence map.
+        if r["documents_sentences"] is None:
+            assert not wanted
+            r["documents_sentences"] = [[] for _ in r["documents"]]
         assert len(r["documents"]) == len(r["documents_sentences"])
         for d, s in zip(r["documents"], r["documents_sentences"]):
             b = di[d]

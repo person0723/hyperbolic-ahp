@@ -1,0 +1,13 @@
+encoder,domain,docs,original,shared_questions,shared_docs,queries,labeled
+potion,covidqa,948,266,1,93,265,260
+potion,cuad,102,41,41,0,0,0
+potion,delucionqa,232,91,0,57,91,90
+potion,emanual,106,66,0,55,66,66
+potion,expertqa,685,203,0,1,203,188
+potion,finqa,853,874,2,3,872,871
+potion,hagrid,832,304,0,10,304,301
+potion,hotpotqa,1688,424,0,10,424,424
+potion,msmarco,3263,397,0,7,397,396
+potion,pubmedqa,5928,1225,0,334,1225,1220
+potion,tatqa,1346,1649,8,11,1641,1638
+potion,techqa,746,152,0,27,152,144

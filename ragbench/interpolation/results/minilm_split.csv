@@ -1,0 +1,6 @@
+encoder,domain,docs,original,shared_questions,shared_docs,queries,labeled
+minilm,covidqa,948,266,1,93,265,260
+minilm,cuad,102,41,41,0,0,0
+minilm,delucionqa,232,91,0,57,91,90
+minilm,emanual,106,66,0,55,66,66
+minilm,expertqa,685,203,0,1,203,188
