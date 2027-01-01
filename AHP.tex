@@ -1,0 +1,370 @@
+% !TeX program = xelatex
+\documentclass[a4paper,12pt]{article}
+\usepackage[left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=16pt,headsep=8mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,fancyhdr,tikz}
+\usepackage[no-math]{fontspec}
+\setmainfont{Noto Serif CJK SC}
+\setsansfont{Noto Sans CJK SC}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus .7pt
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={双曲检索的非对称降维},pdfsubject={Lorentz 模型上的子空间投影与近邻排序}}
+\definecolor{ink}{HTML}{152D43}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{mist}{HTML}{ECF6F4}
+\definecolor{muted}{HTML}{536977}
+\definecolor{orange}{HTML}{B04A20}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}\bfseries AHP\quad /\quad 双曲空间降维}
+\fancyhead[R]{\sffamily\small\color{muted}几何与检索\quad 研究笔记}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}非对称映射\quad $\cdot$\quad Lorentz 模型}
+\fancyfoot[R]{\sffamily\small\color{sea}\bfseries\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\linespread{1.38}\raggedbottom
+\newcommand{\pg}[2]{\clearpage\pdfbookmark[1]{#2}{part#1}{\sffamily\bfseries\fontsize{20}{26}\selectfont\textcolor{sea}{#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\fontsize{13}{18}\selectfont #1\par}\nobreak}
+\newcommand{\term}[1]{\textcolor{sea}{\sffamily\bfseries #1}\enspace}
+\newcommand{\note}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\smallt}[1]{{\small\color{muted}#1\par}}
+\newcommand{\R}{\mathbb R}\newcommand{\HH}{\mathbb H}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\op}{\mathrm{op}}\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ac}{\operatorname{arcosh}}\newcommand{\as}{\operatorname{arsinh}}
+\newcommand{\E}{\mathbb E}\newcommand{\T}{^{\mathsf T}}
+\newcommand{\hw}{\widehat g}
+\newcommand{\proof}{\textbf{证明}\quad}
+\newcommand{\qed}{\hfill$\square$}
+\renewcommand{\arraystretch}{1.22}
+\emergencystretch=2em
+\begin{document}\color{ink}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{5pt}
+\pdfbookmark[1]{研究问题与主要结论}{intro}
+{\sffamily\bfseries\fontsize{26}{34}\selectfont 双曲检索的非对称降维\par}
+{\sffamily\color{sea}\fontsize{14}{22}\selectfont Lorentz 模型上的子空间选择、距离校正与近邻排序\par}
+\vspace{7pt}
+\term{问题}给定一批固定的双曲文档向量，能否先离线压缩文档，再将每个新查询映入同一个低维双曲空间，使它看到的最近邻尽量不变？本文将这一构造记为 AHP（非对称双曲投影），名称仅作本文约定。
+
+\sub{核心构造}
+把空间向量分成保留分量和正交残差。文档保留残差的长度，查询则把这一个坐标置零。两者都落在目标双曲面上，但文档之间、查询与文档之间的内积有不同的含义。
+
+\note{\term{关键恒等式}对固定查询 $q=(s,u)$、文档 $x_i=(t_i,v_i)$ 及被舍弃方向的正交投影 $R$，若 $d_i,d_i'$ 分别表示原距离和降维后的距离，则
+\[
+ c(q)\cosh d_i'=\cosh d_i+u\T Rv_i,\qquad c(q)\ge 1.
+\]
+同一查询的所有文档共用一个正因子 $c(q)$。因此排序只受内积残差影响，估计距离时还需恢复这个因子。}
+
+\sub{可以严格证明什么}
+\term{几何}查询映射来自到全测地子空间的最近点投影。文档映射保持到原点的距离，压缩文档间的距离。两种映射的差别决定了方法的适用范围。
+
+\term{优化}在给定维数的正交投影中，文档 Klein 坐标的前几个主方向同时最小化两种加权分数误差。对于近邻集合，还需控制第 $K$ 名附近的分数间隔。
+
+\term{实验}在 $128\to16$ 维、半径均匀分布于 $[2,4]$ 的合成实验中，AHP 保留了 $98.38\%$ 的全局先后关系，前十名平均保留 $6.78$ 篇。第十名仍排在第十一名前的比例为 $53.95\%$。三项指标回答不同的问题。
+
+\vfill
+\smallt{阅读顺序\quad 第 1–2 节给出构造与精确误差，第 3–5 节讨论最优性、近邻与随机化，第 6 节给出反例，第 7–10 节说明实现、实验及适用范围。全文使用曲率 $-1$，实验仅含合成数据。}
+
+\pg{01}{为什么要用两个映射}
+在 $\R^{1+d}$ 上采用时间分量为正的双线性型
+\[
+ B((t,v),(s,u))=ts-v\T u,\qquad
+ \HH^d=\{(t,v):t^2-\nm v^2=1,\ t>0\}.
+\]
+距离为 $d_{\mathbb H}(x,q)=\ac B(x,q)$。相对于 $o=(1,0)$，半径为 $r$ 的点写成 $(\cosh r,\sinh r\,\omega)$，其中 $\nm\omega=1$。下文范数均为欧氏范数，矩阵范数另加下标。
+
+\sub{1.1\quad 先固定一个子空间}
+设目标双曲维数为 $2\le k<d$，令 $h=k-1$。取 $P\in\R^{d\times h}$，满足 $P\T P=I_h$，并记 $\Pi=PP\T$、$R=I_d-\Pi$。对文档 $x_i=(t_i,v_i)$ 和查询 $q=(s,u)$，定义
+\[
+ a_i=P\T v_i,\quad b=P\T u,\quad
+ \rho_i=\nm{Rv_i},\quad \eta=\nm{Ru},\quad c=\sqrt{1+\eta^2}.
+\]
+\note{\term{定义 1}目标坐标按时间、保留方向、附加方向排列。
+\[
+ F_P(x_i)=(t_i,a_i,\rho_i),\qquad G_P(q)=\frac{(s,b,0)}{c}.
+\]
+$h$ 个方向用于内积计算，最后一个方向用于储存文档残差长度。}
+
+\term{命题 1}两类像均属于 $\HH^k$。文档半径不变，查询半径为 $\ac(s/c)$，不超过原半径。
+
+\proof 由正交分解，$t_i^2-\nm{a_i}^2-\rho_i^2=1$，而 $s^2-\nm b^2=1+\eta^2=c^2$。两者时间坐标为正。半径等于时间坐标的反双曲余弦，结论随即成立。\qed
+
+\sub{1.2\quad 查询端的几何意义}
+在原空间中取全测地子空间 $S=\{(t,Pa)\in\HH^d\}$。令 $q_*=(s,\Pi u)/c$。对任意 $y\in S$，
+\[
+ \cosh d_{\mathbb H}(q,y)=c\,B(q_*,y)=c\cosh d_{\mathbb H}(q_*,y)\ge c .
+\]
+等号仅在 $y=q_*$ 成立。因此 $q_*$ 是唯一最近点，投影距离为 $\as\eta$。把 $S$ 等距识别为目标空间中末坐标为零的子空间，就得到 $G_P(q)$。
+
+若两端都用 $F_P$，双线性型中会出现 $-\eta\rho_i$。这相当于把两个残差当成同向。查询末坐标置零恰好消去了这一项。
+
+\sub{1.3\quad 同一个点在两端相距多远}
+令 $x=q$，则 $B(G_P(q),F_P(q))=(s^2-\nm b^2)/c=c$。于是两种编码之间的距离恰为 $\as\eta$，即查询到 $S$ 的距离。只有当查询本来就在 $S$ 内时，两种编码才重合。
+
+\pg{02}{排序分数与距离校正}
+记 $d_i=d_{\mathbb H}(q,x_i)$、$d_i'=d_{\mathbb H}(G_P(q),F_P(x_i))$。下列分数越小表示越近。
+\[
+ g_i=\cosh d_i=st_i-u\T v_i,\qquad
+ \hw_i=c\cosh d_i'=st_i-b\T a_i.
+\]
+\term{定理 1}低维距离 $d_i'$ 与 $\hw_i$ 给出相同的文档顺序，包含相同的平局。且
+\begin{equation}
+ e_i:=\hw_i-g_i=u\T Rv_i=(Ru)\T(Rv_i),\qquad
+ |e_i|\le\eta\rho_i. \tag{1}
+\end{equation}
+\proof 代入两种映射，利用 $c>0$ 及 $\cosh$ 在 $[0,\infty)$ 上严格递增。再用 $R\T R=R$ 和 Cauchy–Schwarz 不等式。\qed
+
+\sub{2.1\quad 知道残差长度后，还能恢复多少信息}
+固定查询以及文档的 $t_i,a_i,\rho_i$，允许改变该文档的残差方向。真实分数的最小和最大可能值为
+\[
+ L_i=\hw_i-\eta\rho_i,\qquad U_i=\hw_i+\eta\rho_i .
+\]
+当 $\eta\rho_i>0$ 时，分别取 $Rv_i=\pm\rho_i Ru/\eta$ 即可达到两端，时间坐标与双曲面约束均不变。因此 $L_i\ge 1$。零残差时两端重合。
+
+任取单值预测 $z$，最坏绝对分数误差至少为 $\max(|z-L_i|,|z-U_i|)\ge\eta\rho_i$。中点 $\hw_i$ 恰达到此界。这一极小极大结论固定了 $P$，只使用单篇文档的压缩信息，不利用其他文档对其残差方向的约束。
+
+\sub{2.2\quad 从分数回到距离}
+定义校正估计 $\widetilde d_i=\ac\hw_i$。由 $\hw_i=c\cosh d_i'\ge1$，它始终有定义，并满足
+\[
+ d_i\in[\ac L_i,\ac U_i],\qquad
+ |\widetilde d_i-d_i|\le\ac(1+\eta\rho_i)\le\sqrt{2\eta\rho_i}.
+\]
+\proof 设 $x\ge y\ge0$，则 $\cosh x-\cosh y\ge\cosh(x-y)-1\ge (x-y)^2/2$。将 $x,y$ 取为两个距离中的较大者和较小者，用式 (1) 即得。\qed
+
+\note{校正不改变排序。$\widetilde d_i$ 用于估计跨集合距离，没有给出一套共同的低维度量。若改用最坏绝对距离误差，区间两端距离的中点才是相应的极小极大估计。}
+\pg{03}{投影子空间在哪个意义下最优}
+将文档的 Klein 坐标逐行堆叠，得到
+\[
+ T=\begin{bmatrix} v_1\T/t_1\\[-2pt]\vdots\\[-2pt]v_N\T/t_N\end{bmatrix},
+ \quad C=T\T T,\qquad
+ \lambda_1\ge\cdots\ge\lambda_d\ge0.
+\]
+这里 $\lambda_j$ 是 $C$ 的特征值，$w_j$ 是相应的标准正交特征向量。由于 $v_i/t_i=\tanh(r_i)\omega_i$，远处文档的权重不会随 $\sinh r_i$ 指数增长。$T$ 不做中心化。
+
+\sub{3.1\quad 从分数误差推出变分问题}
+令 $D=\operatorname{diag}(t_1,\ldots,t_N)$，$e=(e_1,\ldots,e_N)\T$。式 (1) 逐行给出
+\[
+ D^{-1}e=TRu .
+\]
+这解释了权重的来源。若 $u=\alpha z$，$\nm z=1$，半径固定且 $\E[zz\T]=I_d/d$，则
+\[
+ \E\nm{D^{-1}e}^2=\frac{\alpha^2}{d}\nm{TR}_F^2,\qquad
+ \sup_{\nm u\le\alpha}\nm{D^{-1}e}^2=\alpha^2\nm{TR}_{\op}^2 .
+\]
+第一式对固定文档库和投影取查询方向的条件期望。第二式不需要分布假设。这里控制的是除以 $t_i$ 的分数误差，不等同于除以 $g_i$ 的相对误差。
+
+\note{\term{定理 2}在所有 $P\T P=I_h$ 的矩阵中，$P_*=[w_1,\ldots,w_h]$ 同时达到
+\[
+ \min_P\nm{TR}_F^2=\sum_{j>h}\lambda_j=:L,\qquad
+ \min_P\nm{TR}_{\op}^2=\lambda_{h+1}=:\ell .
+\]}
+
+\proof 由迹的循环性，$\nm{TR}_F^2=\tr C-\sum_j\lambda_j\nm{P\T w_j}^2$。各系数在 $[0,1]$ 内且和为 $h$，故被减去的量至多为前 $h$ 个特征值之和。
+
+另一方面，$\ker P\T$ 与 $\operatorname{span}(w_1,\ldots,w_{h+1})$ 至少有一维交集。取交集中的单位向量 $z$，则 $\nm{TRz}^2=z\T Cz\ge\lambda_{h+1}$。对 $P_*$，余空间内只剩后 $d-h$ 个特征方向，两界同时取等。\qed
+
+\smallt{若 $\operatorname{rank}T\le h$，则所有文档残差为零，对任意查询的分数均精确恢复。若截断处有重特征值，最优子空间可以不唯一。实验中的聚类查询未必满足各向同性假设。}
+
+\pg{04}{从分数误差到近邻集合}
+取 $1\le K<N$。固定查询，按真实分数升序重标文档。设 $g_K<g_{K+1}$。用 $A$ 和 $\widehat A$ 分别表示原始与降维后的前 $K$ 名集合。平局时按固定文档编号决胜。
+
+\sub{4.1\quad 一对文档的次序何时改变}
+对 $g_i<g_j$，由式 (1) 直接得到
+\begin{equation}
+ \hw_i<\hw_j\quad\Longleftrightarrow\quad
+ (Ru)\T R(v_i-v_j)<g_j-g_i .\tag{2}
+\end{equation}
+因此 $\eta\nm{R(v_i-v_j)}<g_j-g_i$ 是充分条件。无预测平局时，$\widehat A=A$ 等价于式 (2) 对所有 $i\in A,j\notin A$ 都成立。只检查第 $K$ 与第 $K+1$ 名，仍可能漏掉从更远位置进入的文档。
+
+\sub{4.2\quad 一个由谱误差推出的召回下界}
+\term{定理 3}设 $\Delta=g_{K+1}-g_K>0$，$t_{\max}=\max_i t_i$，$m=|A\setminus\widehat A|$。则
+\[
+ 1-\operatorname{Recall@}K=\frac mK
+ \le\min\left\{1,\ \frac{2\nm e^2}{K\Delta^2}\right\}
+ \le\min\left\{1,\ \frac{2t_{\max}^2\nm u^2\nm{TR}_{\op}^2}{K\Delta^2}\right\}.
+\]
+\proof 把漏掉的 $m$ 篇与误入的 $m$ 篇任意一一配对。每对 $(i,j)$ 满足 $\hw_i\ge\hw_j$，从而 $e_i-e_j\ge g_j-g_i\ge\Delta$。平方后用 $\Delta^2\le2(e_i^2+e_j^2)$。各对互不重叠，求和得 $m\Delta^2\le2\nm e^2$。最后使用 $e=DTRu$。\qed
+
+对 $P_*$，末项可代入 $\ell$。若 $2t_{\max}^2\nm u^2\ell<\Delta^2$，则整数 $m$ 必为零。小间隔时该界可能只给出平凡结论，且 $\Delta$ 一般要用高维分数才能算出。
+
+\sub{4.3\quad 只用压缩信息可以检查什么}
+对预测集合 $\widehat A$ 使用第 2 节的区间。若
+\[
+ \max_{i\in\widehat A}U_i<\min_{j\notin\widehat A} L_j ,
+\]
+则 $\widehat A=A$。因为每个入选者的真实分数均严格小于每个未入选者。此检查需要覆盖全部候选，未通过只能说明区间不足以判定。
+
+\pg{05}{带误差预算的随机矩阵}
+确定性解 $P_*$ 是默认选择。若希望保留随机性，可以在互相正交的二维平面内旋转，并对每次抽样都约束第 3 节的两个目标。以下给出实验使用的构造。
+
+\sub{5.1\quad 生成规则}
+假设 $2h\le d$。从尾部 $\{h+1,\ldots,d\}$ 中均匀无放回地抽取 $h$ 个不同的下标 $j_i$。取独立等概率符号 $\sigma_i\in\{-1,1\}$。给定非负预算 $\varepsilon_F,\varepsilon_{\op}$，取
+\[
+ (b_1,\ldots,b_h)=\varepsilon_F L\,\xi,\qquad
+ \xi\sim\operatorname{Dirichlet}(2,\ldots,2).
+\]
+预算的随机分配仅为一种选择。证明只要求 $b_i\ge0$ 且 $\sum b_i\le\varepsilon_F L$。记 $\delta_i=\lambda_i-\lambda_{j_i}$，定义
+\[
+ \gamma_i=\min\{b_i,(1+\varepsilon_{\op})\ell-\lambda_{j_i},\delta_i\},
+ \qquad
+ z_i=\begin{cases}\gamma_i/\delta_i,&\delta_i>0,\\0,&\delta_i=0.\end{cases}
+\]
+由于 $\lambda_{j_i}\le\ell$，有 $0\le z_i\le1$。以如下列向量组成随机矩阵 $P$。
+\[
+ p_i=\sqrt{1-z_i}\,w_i+\sigma_i\sqrt{z_i}\,w_{j_i}.
+\]
+\sub{5.2\quad 逐次抽样的确定性保证}
+\term{定理 4}上述构造满足 $P\T P=I_h$，且每次抽样都有
+\[
+ \nm{TR}_F^2=L+\sum_i\gamma_i\le(1+\varepsilon_F)L,\qquad
+ \nm{TR}_{\op}^2\le(1+\varepsilon_{\op})\ell .
+\]
+\proof 每对方向占据不同的正交平面。平面中被舍弃的单位方向为
+$y_i=-\sigma_i\sqrt{z_i}\,w_i+\sqrt{1-z_i}\,w_{j_i}$，故
+\[
+ y_i\T C y_i=\lambda_{j_i}+\delta_i z_i=\lambda_{j_i}+\gamma_i.
+\]
+这些 $y_i$ 与未配对尾部特征向量组成 $\operatorname{im}R$ 的正交基。不同基向量的 $C$ 交叉项为零，故 $RCR$ 在余空间上的特征值正是上述数值及未变的尾部特征值。分别取迹和最大值即证。\qed
+
+\smallt{当 $2h>d$ 时可只旋转 $d-h$ 对，其余列固定。$\varepsilon_F=0$ 时回到确定性构造。预算约束的是平方范数，不承诺召回率提升、随机无偏或最优排序。}
+\pg{06}{文档几何与两个反例}
+\sub{6.1\quad 文档之间发生了什么}
+\term{命题 2}记 $d_{ij}=d_{\mathbb H}(x_i,x_j)$，$d^F_{ij}=d_{\mathbb H}(F_P(x_i),F_P(x_j))$。若两个残差均非零，记其夹角为 $\theta_{ij}$，则
+\[
+ \cosh d_{ij}-\cosh d^F_{ij}
+ =\rho_i\rho_j-(Rv_i)\T Rv_j
+ =\rho_i\rho_j(1-\cos\theta_{ij})\ge0 .
+\]
+\proof 将原内积分解为保留子空间和余空间两项，再与 $F_P$ 的内积相减。若任一残差为零，差值亦为零。由单调性，$d^F_{ij}\le d_{ij}$，等号当且仅当有零残差或两个非零残差同向。\qed
+
+\term{反例 1}取单位向量 $w\in\ker P\T$ 及 $r>0$。两点 $x_\pm=(\cosh r,\pm\sinh r\,w)$ 的距离为 $2r$，但 $F_P(x_+)=F_P(x_-)$。这给出固定 $P$ 下任意大的收缩，也解释了只保存残差长度的代价。
+
+\sub{6.2\quad 谱最优仍会漏掉第一近邻}
+\term{反例 2}设 $d=3,k=2,h=1$。在标准基下记 $x(r,w)=(\cosh r,\sinh r\,w)$。选取四篇文档和一个独立于文档拟合步骤的查询
+\[
+ x_1=x(2,e_2),\quad x_2=x(1,e_3),\quad
+ x_3=x(4,e_1),\quad x_4=x(4,-e_1),\qquad q=x(2.1,e_2).
+\]
+由第 3 节，$C=\operatorname{diag}(2\tanh^2 4,\tanh^2 2,\tanh^2 1)$。最大特征值严格大于其余两个，故最优保留直线唯一，为 $\R e_1$。
+
+原空间中 $d(q,x_1)=0.1$。其余三个方向与查询正交，距离均大于 $2.1$。降维后 $P\T u=0$，查询落在目标原点，四篇文档按半径 $2,1,4,4$ 排序，唯一最近者变为 $x_2$。
+
+\note{\term{推论}对同一向量 $x$，$F_P(x)$ 和 $G_P(x)$ 通常不同。若把文档当作查询，必须先确定任务用的是 $G_P$ 对 $F_P$ 的检索，还是 $F_P$ 内部的近邻图。这两个任务的数值结果不能互换。}
+
+\sub{6.3\quad 缩小到任意低的全局逆序比例}
+在反例 2 中继续添加 $x(5,e_1),x(6,e_1),\ldots$，每次只取有限项。最优直线不变，新增文档与查询正交，真实分数和预测分数都等于 $s\cosh r$。它们排在原四篇之后，且顺序不变。以固定编号处理 $x_3,x_4$ 的平局，全库只有 $x_1,x_2$ 这一对逆序。因此逆序比例为 $1/\binom N2$，可以任意小，第一近邻却一直选错。
+
+\pg{07}{实现与计算成本}
+\sub{7.1\quad 离线建立文档表示}
+\term{步骤 1}选定原点和目标维数 $k$。逐批读取文档并累加
+$C=\sum_i (v_i/t_i)(v_i/t_i)\T$。若从极坐标开始，可直接用 $\tanh(r_i)\omega_i$ 累加。对 $C$ 做对称特征分解，取前 $h=k-1$ 列，或按第 5 节作一次随机旋转。整个文档库和后续查询共享同一个 $P$。
+
+\term{步骤 2}再遍历文档，计算 $a_i=P\T v_i$ 和 $\rho_i=\nm{v_i-Pa_i}$。若使用双曲距离索引，存储完整的 $(t_i,a_i,\rho_i)$。若仅用分数检索，存储 $(t_i,a_i)$ 即可。保留 $\rho_i$ 可更方便地检查第 4 节的区间。
+
+\sub{7.2\quad 在线查询}
+\term{步骤 3}对 $q=(s,u)$ 计算 $b=P\T u$。若直接排序，按下式取内积最大的 $K$ 项：
+\[
+  (-s,b)\T(t_i,a_i)=-\hw_i .
+\]
+这里两侧按列向量理解。该式可以用最大内积检索实现。若使用目标空间的双曲距离，另算 $\eta=\nm{u-Pb}$，构造 $G_P(q)$。两种实现精确搜索时顺序相同。若只需估计返回文档的原距离，直接计算 $\ac\hw_i$ 即可。
+
+\sub{7.3\quad 复杂度与数值问题}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+环节 & 稠密计算时间 & 主要存储\\\midrule
+拟合子空间 & $O(Nd^2+d^3)$ & $O(d^2)$ 工作区\\
+编码全部文档 & $O(Ndh)$ & $O(Nk)$ 文档表示\\
+编码单个查询 & $O(dh)$ & $O(dh)$ 共享矩阵\\
+精确扫描并用堆取前 $K$ & $O(Nh+N\log K)$ & $O(K)$ 额外空间\\\bottomrule
+\end{tabular*}
+\end{center}
+\smallt{分批累加只省工作内存，生成最终编码还需要第二次读取文档。实验使用全排序以统计逆序数，没有测量近似索引的速度或额外召回损失。}
+
+当残差极小时，直接取 $\nm{u-Pb}$ 比两个大平方数相减更稳定。若 $\hw_i$ 因舍入略低于 $1$，可在求反双曲余弦前截到 $1$。大半径下 $\cosh$ 与 $\sinh$ 可能造成溢出和抵消。仅排序可把 $\hw_i$ 除以公共的 $s>0$，但不可再逐文档除以 $t_i$。
+\pg{08}{实验设计与主要结果}
+\sub{8.1\quad 固定协议}
+每个数据集有 $N=1024$ 篇文档和 $216$ 个另行采样的查询。取 $d=128,k=16$。使用种子 $180$ 至 $189$，四种分布等权平均，每种半径条件共 $8640$ 次查询。拟合仅使用文档。所有方法使用相同的文档和查询，按精确分数全排序，未出现平局。
+
+\term{方向}第一组从单位球面均匀采样。其余三组分别采样 $6,9,12$ 个均匀单位中心。文档与查询按编号循环分配到共享中心 $w$，方向为 $(w+0.45z)/\nm{w+0.45z}$，其中 $z$ 是独立均匀单位向量。分别测试半径独立服从 $U[2,4]$ 及固定为 $3$ 两种情形，沿用相同方向。
+
+\term{基线}RAP 将方向乘以独立标准高斯矩阵再归一化，保留原半径。PCA 用文档单位方向矩阵的前 $16$ 个右奇异向量替代高斯矩阵，其余相同。AHP 采用第 3 节的确定性 $15$ 维子空间和一个附加坐标。
+
+\sub{8.2\quad 每次查询有多少逆序}
+每次对全部 $\binom{1024}2=523\,776$ 对文档统计相对顺序。原前十内部另计 $45$ 对，即使某篇跌出前十仍保留这次比较。“边界”只比较原第十与第十一名。召回率为原前十与新前十交集大小除以 $10$。下表单位均为百分比。
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+半径 & 方法 & 全局保持 & 前十内部 & 边界 & 召回率 & 首位不变\\\midrule
+$U[2,4]$ & RAP & 89.11 & 57.01 & 51.28 & 38.98 & 9.84\\
+ & PCA & 96.10 & 56.23 & 50.91 & 32.04 & 5.73\\
+ & \textcolor{sea}{\bfseries AHP} & 98.38 & 65.81 & 53.95 & 67.76 & 27.28\\\midrule
+固定 $3$ & RAP & 66.87 & 54.03 & 49.97 & 15.54 & 3.46\\
+ & PCA & 87.35 & 54.90 & 50.80 & 18.12 & 4.53\\
+ & \textcolor{sea}{\bfseries AHP} & 87.28 & 55.43 & 50.60 & 23.87 & 7.73\\\bottomrule
+\end{tabular*}
+\end{center}
+\smallt{每个种子先对四种分布取均值，再用十个种子的配对差作近似 $95\%$ 的 $t$ 区间。变半径时 AHP 相对 RAP 的召回率增量为 $28.77$ 个百分点，区间为 $[27.88,29.66]$。等半径时边界保持率之差的区间为 $[-0.68,1.95]$ 个百分点，未显示稳定优势。区间未做多重比较校正。}
+
+\pg{09}{近邻边界为什么难以保持}
+\term{排名间隔}固定原第十名，在不同的原排名 $j$ 上检查降维后谁排在前面。横轴只展示七个选定名次，按类别等距排列。两条曲线均使用变半径数据。
+
+\begin{center}
+\begin{tikzpicture}[x=1.92cm,y=.076cm,font=\sffamily\footnotesize]
+\foreach \y in {50,60,70,80,90,100}{
+ \draw[ink!15] (0,\y)--(6.2,\y);
+ \node[anchor=east,text=muted] at (-.18,\y) {\y\%};}
+\foreach \i/\lbl in {0/11,1/12,2/15,3/20,4/30,5/50,6/100}{
+ \node[text=muted] at (\i,42) {\lbl};}
+\draw[sea,line width=1.3pt] plot coordinates {(0,53.95)(1,57.62)(2,69.02)(3,81.55)(4,90.10)(5,94.41)(6,98.61)};
+\draw[orange,line width=1.1pt,dashed] plot coordinates {(0,51.28)(1,51.75)(2,55.83)(3,61.72)(4,71.76)(5,84.59)(6,92.89)};
+\foreach \x/\y in {0/53.95,1/57.62,2/69.02,3/81.55,4/90.10,5/94.41,6/98.61}{
+ \fill[sea](\x,\y) circle(2pt);
+ \node[above,sea,fill=white,inner sep=1pt] at (\x,\y+1.7) {\y};}
+\foreach \x/\y in {0/51.28,1/51.75,2/55.83,3/61.72,4/71.76,5/84.59,6/92.89}{
+ \fill[orange](\x,\y) rectangle ++(.035,1.2);
+ \node[below,orange,inner sep=1pt] at (\x,\y-.35) {\y};}
+\node[anchor=west,sea] at (.34,97) {\bfseries AHP\quad 实线};
+\node[anchor=west,orange] at (.34,90) {\bfseries RAP\quad 虚线};
+\node[text=muted] at (3,35) {比较对象的原排名 $j$};
+\end{tikzpicture}
+\end{center}
+\smallt{图 1\quad 原第十名仍排在第 $j$ 名之前的查询比例。折线只连接观测值，不表示连续模型。}
+
+\sub{9.1\quad 分数间隔与排名间隔的区别}
+排名相邻并不确定距离差。按每个数据集内的 $d_{11}-d_{10}$ 从小到大把 $216$ 个查询等分成四组。变半径时，AHP 的边界保持率依次为 $51.06\%$、$51.48\%$、$53.47\%$、$59.77\%$。式 (2) 中真正的阈值为
+\[
+ g_{11}-g_{10}=2\sinh\!\left(\frac{d_{11}+d_{10}}2\right)
+                     \sinh\!\left(\frac{d_{11}-d_{10}}2\right).
+\]
+所以这次分组只反映距离差与保持率的经验关系，无法单独验证分数误差的分布。
+
+\sub{9.2\quad 为什么全局比例很高，集合仍会变}
+变半径时，AHP 在原前十与其余文档的 $10\,140$ 对比较中保持了 $99.48\%$，每次查询仍平均发生 $53.17$ 个跨边界逆序。只与第 $11$ 至 $20$ 名比较时，保持率降至 $80.14\%$。
+
+只要有一个跨边界逆序，前十集合就会变化。实测只有 $2.59\%$ 的查询完整保留了前十集合，$8640$ 次中没有一次连同十篇文档的名次也全部保留。用第 4 节的区间做充分性检查，认证通过次数为零，说明该检查在这批数据上过于保守。
+
+\pg{10}{对照实验与适用范围}
+\sub{10.1\quad 增益来自哪一步}
+在变半径数据上，固定 AHP 的同一个 $15$ 维子空间，将两端的投影方向都归一化再恢复原半径，Recall@10 仅为 $30.31\%$。保留未归一化内积后，AHP 达到 $67.76\%$。按第 5 节令两个预算同时为 $1\%$ 或 $5\%$，召回率为 $67.53\%$ 和 $66.93\%$，没有观察到随机扰动提高均值。
+
+还有一个重要对照。用第 8 节 PCA 的全部 $16$ 个方向直接计算 $st_i-u\T PP\T v_i$，召回率为 $68.08\%$，略高于 AHP。这种评分没有提供本文的双曲面坐标。AHP 的附加维度用于满足文档双曲面约束，检索顺序本身已经由未归一化的双线性分数决定。
+
+\sub{10.2\quad 三种距离分别测量}
+下表使用变半径数据。前三个数值列是相对原距离的平均绝对误差（MAE）。文档图召回指对每篇文档排除自身，比较原空间和文档编码空间内各自的十近邻。
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+方法 & 跨集合 $d_i'$ & 校正 $\widetilde d_i$ & 文档间 $d^F_{ij}$ & 文档图召回\\\midrule
+RAP & 0.2191 & --- & 0.2185 & 39.38\%\\
+PCA & 0.1933 & --- & 0.1821 & 35.48\%\\
+AHP & 1.6214 & 0.0283 & 0.6482 & 30.89\%\\\bottomrule
+\end{tabular*}
+\end{center}
+AHP 文档间平均距离由 $5.1572$ 降为 $4.5090$，平均相对绝对误差为 $13.74\%$。低维查询距离直接使用时偏差很大，校正后的低误差只适用于查询与文档之间。
+
+\sub{10.3\quad 数据分布的影响}
+变半径时，方向均匀组的 AHP 召回率为 $38.10\%$。有 6、9 和 12 个中心的聚类组分别达到 $70.94\%$、$78.79\%$ 和 $83.19\%$。等半径且方向均匀时只剩 $8.81\%$。等半径使 $st_i$ 对固定查询成为常数，排序完全依赖角向信息。
+
+\note{\term{使用建议}固定文档库、查询与文档可分别编码时，可以把 AHP 用作候选检索，再按需要用原向量精排。若任务要求保持文档几何，应单独评测文档间距离与近邻图。本文没有验证真实语料、线上时延或精排收益，也未主张方法的新颖性。}
+\end{document}
