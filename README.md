@@ -39,3 +39,11 @@ python verify.py
 - 第 10 节使用两个额外实验。lift.csv 中 exact15 对应确定性 AHP，raw_mae 是降维后查询与文档距离的 MAE，corrected_mae 是校正 MAE。RAP 和 PCA 不做此项校正。margin_cert 是通过区间检查的查询比例。
 - docpairs.csv 无表头，按顺序为文档数、分布、种子、等半径标记、方法、平均原距离、平均压缩距离、平均绝对误差、平均相对绝对误差、相对绝对误差的 95% 分位、文档近邻图 Recall@10。same 是同一投影后方向归一化。正文仅取文档数 1024 的数据，72 为附加测试。
 - verify.py 对比两次独立评分程序的召回，运行第 6 节反例 2，并对 17280 个查询检查定理 3 用到的两步不等式。它是数值检查，数学证明见正文。
+
+## 延伸研究 · 对称 RAP 与 AHP 的同库比较
+
+- [双曲空间降维研究报告，16 页](symmetric-rap/Hyperbolic_RAP_Study.pdf) 与 [代码、原始结果、复现指南](symmetric-rap/README.md)
+- [同一批新查询上比较 AHP、PCA、Full 及幂插值](symmetric-rap/bridge.md)，含 5 组合成分布与 4 组冻结双曲嵌入。上文表格对应原始 AHP 实验，两套协议的绝对数字不宜混用。
+- [高斯 RAP 下相同半径候选的换位概率](symmetric-rap/gaussian-order.md)，给出有限维一维积分、推导与数值验证。
+
+第一版 AHP 文件与实验目录保留不变。补充研究由 AI 辅助推导、编程和测试，尚未经独立同行审查。
